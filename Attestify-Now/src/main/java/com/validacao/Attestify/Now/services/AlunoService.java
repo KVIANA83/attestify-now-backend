@@ -1,3 +1,4 @@
+
 package com.validacao.Attestify.Now.services;
 
 import java.util.List;
@@ -21,7 +22,6 @@ public class AlunoService {
 
     // Listar todos
     public List<AlunoDTO> listarTodos() {
-
         return repository.findAll()
                 .stream()
                 .map(this::converterParaDTO)
@@ -29,8 +29,7 @@ public class AlunoService {
     }
 
     // Buscar por ID
-    public AlunoDTO buscarPorId(Long id) {
-
+    public AlunoDTO pegarAlunoPeloId(Long id) {
         Aluno aluno = repository.findById(id)
                 .orElseThrow(() ->
                         new ValidacaoException("Aluno não encontrado."));
@@ -39,28 +38,34 @@ public class AlunoService {
     }
 
     // Buscar por nome
-    public AlunoDTO buscarPorNome(String nomeCompleto) {
+    public List<AlunoDTO> pegarAlunoPeloNome(String nome) {
+        List<Aluno> alunos =
+                repository.findByNomeCompletoContainingIgnoreCase(nome);
 
-        Aluno aluno = repository.findByNomeCompleto(nomeCompleto)
-                .orElseThrow(() ->
-                        new ValidacaoException("Aluno não encontrado."));
+        if (alunos.isEmpty()) {
+            throw new ValidacaoException("Aluno não encontrado.");
+        }
 
-        return converterParaDTO(aluno);
+        return alunos.stream()
+                .map(this::converterParaDTO)
+                .collect(Collectors.toList());
     }
 
     // Buscar por turma
-    public AlunoDTO buscarPorTurma(String turma) {
+    public List<AlunoDTO> pegarAlunoPorTurma(String turma) {
+        List<Aluno> alunos = repository.findByTurma(turma);
 
-        Aluno aluno = repository.findByTurma(turma)
-                .orElseThrow(() ->
-                        new ValidacaoException("Aluno não encontrado."));
+        if (alunos.isEmpty()) {
+            throw new ValidacaoException("Aluno não encontrado.");
+        }
 
-        return converterParaDTO(aluno);
+        return alunos.stream()
+                .map(this::converterParaDTO)
+                .collect(Collectors.toList());
     }
 
     // Salvar
-    public Aluno salvar(CreateAlunoDTO dto) {
-
+    public Aluno saveAluno(CreateAlunoDTO dto) {
         Aluno aluno = new Aluno();
 
         aluno.setNomeCompleto(dto.getNomeCompleto());
@@ -68,7 +73,7 @@ public class AlunoService {
         aluno.setEndereco(dto.getEndereco());
         aluno.setSexo(dto.getSexo());
         aluno.setRg(dto.getRg());
-        aluno.setCpf(dto.getCpf().toString());
+        aluno.setCpf(dto.getCpf());
 
         aluno.setNomeResponsavel(dto.getNomeResponsavel());
         aluno.setGrauParentesco(dto.getGrauParentesco());
@@ -89,8 +94,7 @@ public class AlunoService {
     }
 
     // Atualizar
-    public Aluno atualizar(Long id, CreateAlunoDTO dto) {
-
+    public Aluno atualizarAluno(CreateAlunoDTO dto, Long id) {
         Aluno aluno = repository.findById(id)
                 .orElseThrow(() ->
                         new ValidacaoException("Aluno não encontrado."));
@@ -100,7 +104,7 @@ public class AlunoService {
         aluno.setEndereco(dto.getEndereco());
         aluno.setSexo(dto.getSexo());
         aluno.setRg(dto.getRg());
-        aluno.setCpf(dto.getCpf().toString());
+        aluno.setCpf(dto.getCpf());
 
         aluno.setNomeResponsavel(dto.getNomeResponsavel());
         aluno.setGrauParentesco(dto.getGrauParentesco());
@@ -121,8 +125,7 @@ public class AlunoService {
     }
 
     // Deletar
-    public void deletar(Long id) {
-
+    public void deletarAluno(Long id) {
         Aluno aluno = repository.findById(id)
                 .orElseThrow(() ->
                         new ValidacaoException("Aluno não encontrado."));
@@ -132,7 +135,6 @@ public class AlunoService {
 
     // Converter para DTO
     private AlunoDTO converterParaDTO(Aluno aluno) {
-
         return AlunoDTO.builder()
                 .nomeCompleto(aluno.getNomeCompleto())
                 .sexo(aluno.getSexo())
@@ -144,5 +146,4 @@ public class AlunoService {
                 .turno(aluno.getTurno())
                 .build();
     }
-
 }

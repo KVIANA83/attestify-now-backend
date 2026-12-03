@@ -27,7 +27,6 @@ public class AdministradoresService {
     }
 
     public AdministradoresDTO buscarPorId(Long id) {
-
         Administradores administrador = repository.findById(id)
                 .orElseThrow(() ->
                         new ValidacaoException("Administrador não encontrado."));
@@ -35,26 +34,33 @@ public class AdministradoresService {
         return converterParaDTO(administrador);
     }
 
-    public AdministradoresDTO buscarPorNome(String nomeCompleto) {
+    public List<AdministradoresDTO> buscarPorNome(String nomeCompleto) {
+        List<Administradores> administradores =
+                repository.findByNomeCompletoContainingIgnoreCase(nomeCompleto);
 
-        Administradores administrador = repository.findByNomeCompleto(nome)
-                .orElseThrow(() ->
-                        new ValidacaoException("Administrador não encontrado."));
+        if (administradores.isEmpty()) {
+            throw new ValidacaoException("Administrador não encontrado.");
+        }
 
-        return converterParaDTO(administrador);
+        return administradores.stream()
+                .map(this::converterParaDTO)
+                .collect(Collectors.toList());
     }
 
-    public AdministradoresDTO buscarPorCargo(String cargo) {
+    public List<AdministradoresDTO> buscarPorCargo(String cargo) {
+        List<Administradores> administradores =
+                repository.findByCargo(cargo);
 
-        Administradores administrador = repository.findByCargo(cargo)
-                .orElseThrow(() ->
-                        new ValidacaoException("Administrador não encontrado."));
+        if (administradores.isEmpty()) {
+            throw new ValidacaoException("Administrador não encontrado.");
+        }
 
-        return converterParaDTO(administrador);
+        return administradores.stream()
+                .map(this::converterParaDTO)
+                .collect(Collectors.toList());
     }
 
     public void salvar(CreateAdministradorDTO dto) {
-
         Administradores administrador = new Administradores();
 
         administrador.setNomeCompleto(dto.getNomeCompleto());
@@ -62,21 +68,19 @@ public class AdministradoresService {
         administrador.setEndereco(dto.getEndereco());
         administrador.setSexo(dto.getSexo());
         administrador.setRg(dto.getRg());
-        administrador.setCpf(dto.getCpf().toString());
+        administrador.setCpf(dto.getCpf());
         administrador.setContato(dto.getContato());
         administrador.setEmail(dto.getEmail());
         administrador.setLogin(dto.getLogin());
         administrador.setSenha(dto.getSenha());
         administrador.setPerfilLogin(dto.getPerfilLogin());
         administrador.setInstituicao(dto.getInstituicao());
-
         administrador.setCargo(dto.getCargo());
 
         repository.save(administrador);
     }
 
-    public Administradores atualizar(Long id, CreateAdministradorDTO dto) {
-
+    public AdministradoresDTO atualizar(Long id, CreateAdministradorDTO dto) {
         Administradores administrador = repository.findById(id)
                 .orElseThrow(() ->
                         new ValidacaoException("Administrador não encontrado."));
@@ -86,21 +90,21 @@ public class AdministradoresService {
         administrador.setEndereco(dto.getEndereco());
         administrador.setSexo(dto.getSexo());
         administrador.setRg(dto.getRg());
-        administrador.setCpf(dto.getCpf().toString());
+        administrador.setCpf(dto.getCpf());
         administrador.setContato(dto.getContato());
         administrador.setEmail(dto.getEmail());
         administrador.setLogin(dto.getLogin());
         administrador.setSenha(dto.getSenha());
         administrador.setPerfilLogin(dto.getPerfilLogin());
         administrador.setInstituicao(dto.getInstituicao());
-
         administrador.setCargo(dto.getCargo());
 
-        return repository.save(administrador);
+        Administradores atualizado = repository.save(administrador);
+
+        return converterParaDTO(atualizado);
     }
 
     public void deletar(Long id) {
-
         if (!repository.existsById(id)) {
             throw new ValidacaoException("Administrador não encontrado.");
         }
@@ -109,7 +113,6 @@ public class AdministradoresService {
     }
 
     private AdministradoresDTO converterParaDTO(Administradores administrador) {
-
         return AdministradoresDTO.builder()
                 .nomeCompleto(administrador.getNomeCompleto())
                 .sexo(administrador.getSexo())
@@ -119,5 +122,4 @@ public class AdministradoresService {
                 .cargo(administrador.getCargo())
                 .build();
     }
-
 }

@@ -1,6 +1,11 @@
 package com.validacao.Attestify.Now.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrimaryKeyJoinColumn;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,6 +22,9 @@ import lombok.NoArgsConstructor;
 @Table(name = "administradores")
 @PrimaryKeyJoinColumn(name = "usuario_id")
 public class Administradores extends Usuario {
+    
+    @Column
+    private String nomeCompleto;
     
     @Column
     private String cargo;

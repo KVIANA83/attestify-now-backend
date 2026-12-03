@@ -1,3 +1,4 @@
+
 package com.validacao.Attestify.Now.controller;
 
 import java.util.List;
@@ -7,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 
 import com.validacao.Attestify.Now.dto.AdministradoresDTO;
 import com.validacao.Attestify.Now.dto.CreateAdministradorDTO;
-import com.validacao.Attestify.Now.model.Administradores;
 import com.validacao.Attestify.Now.services.AdministradoresService;
 
 import jakarta.validation.Valid;
@@ -36,14 +36,16 @@ public class AdministradoresController {
 
     // Buscar por nome
     @GetMapping("/buscar/nome/{nome}")
-    public ResponseEntity<AdministradoresDTO> buscarPorNome(@PathVariable String nome) {
+    public ResponseEntity<List<AdministradoresDTO>> buscarPorNome(
+            @PathVariable String nome) {
 
         return ResponseEntity.ok(administradoresService.buscarPorNome(nome));
     }
 
     // Buscar por cargo
     @GetMapping("/buscar/cargo/{cargo}")
-    public ResponseEntity<AdministradoresDTO> buscarPorCargo(@PathVariable String cargo) {
+    public ResponseEntity<List<AdministradoresDTO>> buscarPorCargo(
+            @PathVariable String cargo) {
 
         return ResponseEntity.ok(administradoresService.buscarPorCargo(cargo));
     }
@@ -60,12 +62,13 @@ public class AdministradoresController {
 
     // Atualizar administrador
     @PutMapping("/atualizar/{id}")
-    public ResponseEntity<Administradores> atualizarAdministrador(
-            @PathVariable Long id,
-            @Valid @RequestBody CreateAdministradorDTO dto) {
+    public ResponseEntity<AdministradoresDTO> atualizarAdministrador(
+        @PathVariable Long id,
+        @Valid @RequestBody CreateAdministradorDTO dto) {
 
         return ResponseEntity.ok(administradoresService.atualizar(id, dto));
     }
+
 
     // Deletar administrador
     @DeleteMapping("/deletar/{id}")
@@ -75,5 +78,4 @@ public class AdministradoresController {
 
         return ResponseEntity.noContent().build();
     }
-
 }

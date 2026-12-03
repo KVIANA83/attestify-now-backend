@@ -1,3 +1,4 @@
+
 package com.validacao.Attestify.Now.services;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public class ProfissionalService {
 
     private final ProfissionalRepository repository;
 
-    // Listar todos
+    // Listar todos os profissionais
     public List<ProfissionalDTO> listarTodos() {
         return repository.findAll()
                 .stream()
@@ -27,9 +28,8 @@ public class ProfissionalService {
                 .collect(Collectors.toList());
     }
 
-    // Buscar por ID
-    public ProfissionalDTO buscarPorId(Long id) {
-
+    // Buscar profissional por ID
+    public ProfissionalDTO pegarProfissionalPeloId(Long id) {
         Profissional profissional = repository.findById(id)
                 .orElseThrow(() ->
                         new ValidacaoException("Profissional não encontrado."));
@@ -37,73 +37,46 @@ public class ProfissionalService {
         return converterParaDTO(profissional);
     }
 
-    // Buscar por nome
-    public List<ProfissionalDTO> buscarPorNome(String nomeCompleto) {
-
-        return repository.findByNomeCompleto(nomeCompleto)
+    // Buscar profissional por nome
+    public List<ProfissionalDTO> pegarProfissionalPeloNome(String nomeCompleto) {
+        return repository.findByNomeCompletoContainingIgnoreCase(nomeCompleto)
                 .stream()
                 .map(this::converterParaDTO)
                 .collect(Collectors.toList());
     }
 
-    // Buscar por cargo
-    public List<ProfissionalDTO> buscarPorCargo(String cargo) {
-
+    // Buscar profissional por cargo
+    public List<ProfissionalDTO> pegarProfissionalPorCargo(String cargo) {
         return repository.findByCargo(cargo)
                 .stream()
                 .map(this::converterParaDTO)
                 .collect(Collectors.toList());
     }
 
-    // Salvar
-    public Profissional salvar(CreateProfissionalDTO dto) {
-
+    // Criar profissional
+    public Profissional saveProfissional(CreateProfissionalDTO dto) {
         Profissional profissional = new Profissional();
 
-        profissional.setNomeCompleto(dto.getNomeCompleto());
-        profissional.setDataNascimento(dto.getDataNascimento());
-        profissional.setEndereco(dto.getEndereco());
-        profissional.setSexo(dto.getSexo());
-        profissional.setRg(dto.getRg());
-        profissional.setCpf(dto.getCpf().toString());
-        profissional.setContato(dto.getContato());
-        profissional.setEmail(dto.getEmail());
-        profissional.setLogin(dto.getLogin());
-        profissional.setSenha(dto.getSenha());
-        profissional.setPerfilLogin(dto.getPerfilLogin());
-        profissional.setInstituicao(dto.getInstituicao());
-        profissional.setCargo(dto.getCargo());
+        preencherProfissional(profissional, dto);
 
         return repository.save(profissional);
     }
 
-    // Atualizar
-    public Profissional atualizar(Long id, CreateProfissionalDTO dto) {
+    // Atualizar profissional
+    public Profissional atualizarProfissional(
+            CreateProfissionalDTO dto, Long id) {
 
         Profissional profissional = repository.findById(id)
                 .orElseThrow(() ->
                         new ValidacaoException("Profissional não encontrado."));
 
-        profissional.setNomeCompleto(dto.getNomeCompleto());
-        profissional.setDataNascimento(dto.getDataNascimento());
-        profissional.setEndereco(dto.getEndereco());
-        profissional.setSexo(dto.getSexo());
-        profissional.setRg(dto.getRg());
-        profissional.setCpf(dto.getCpf().toString());
-        profissional.setContato(dto.getContato());
-        profissional.setEmail(dto.getEmail());
-        profissional.setLogin(dto.getLogin());
-        profissional.setSenha(dto.getSenha());
-        profissional.setPerfilLogin(dto.getPerfilLogin());
-        profissional.setInstituicao(dto.getInstituicao());
-        profissional.setCargo(dto.getCargo());
+        preencherProfissional(profissional, dto);
 
         return repository.save(profissional);
     }
 
-    // Deletar
-    public void deletar(Long id) {
-
+    // Deletar profissional
+    public void deletarProfissional(Long id) {
         Profissional profissional = repository.findById(id)
                 .orElseThrow(() ->
                         new ValidacaoException("Profissional não encontrado."));
@@ -111,9 +84,27 @@ public class ProfissionalService {
         repository.delete(profissional);
     }
 
-    // Converter para DTO
-    private ProfissionalDTO converterParaDTO(Profissional profissional) {
+    // Preencher os dados do profissional
+    private void preencherProfissional(
+            Profissional profissional, CreateProfissionalDTO dto) {
 
+        profissional.setNomeCompleto(dto.getNomeCompleto());
+        profissional.setDataNascimento(dto.getDataNascimento());
+        profissional.setEndereco(dto.getEndereco());
+        profissional.setSexo(dto.getSexo());
+        profissional.setRg(dto.getRg());
+        profissional.setCpf(String.valueOf(dto.getCpf()));
+        profissional.setContato(dto.getContato());
+        profissional.setEmail(dto.getEmail());
+        profissional.setLogin(dto.getLogin());
+        profissional.setSenha(dto.getSenha());
+        profissional.setPerfilLogin(dto.getPerfilLogin());
+        profissional.setInstituicao(dto.getInstituicao());
+        profissional.setCargo(dto.getCargo());
+    }
+
+    // Converter entidade para DTO
+    private ProfissionalDTO converterParaDTO(Profissional profissional) {
         return ProfissionalDTO.builder()
                 .nomeCompleto(profissional.getNomeCompleto())
                 .sexo(profissional.getSexo())
@@ -124,5 +115,4 @@ public class ProfissionalService {
                 .perfilLogin(profissional.getPerfilLogin())
                 .build();
     }
-
 }
