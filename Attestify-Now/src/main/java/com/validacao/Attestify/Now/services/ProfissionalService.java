@@ -47,7 +47,7 @@ public class ProfissionalService {
 
     // Buscar profissional por cargo
     public List<ProfissionalDTO> pegarProfissionalPorCargo(String cargo) {
-        return repository.findByCargo(cargo)
+        return repository.findByCargoContainingIgnoreCase(cargo)
                 .stream()
                 .map(this::converterParaDTO)
                 .collect(Collectors.toList());
