@@ -23,9 +23,11 @@ import lombok.NoArgsConstructor;
 @PrimaryKeyJoinColumn(name = "usuario_id")
 public class Administradores extends Usuario {
     
+    /*
     @Column
     private String nomeCompleto;
-    
+    */
+
     @Column
     private String cargo;
     

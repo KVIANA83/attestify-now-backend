@@ -19,7 +19,6 @@ com\validacao\Attestify\Now\services\AlunoService.class
 com\validacao\Attestify\Now\dto\CreateAlunoDTO.class
 com\validacao\Attestify\Now\dto\LoginDTO.class
 com\validacao\Attestify\Now\dto\StatusEnum.class
-com\validacao\Attestify\Now\services\UsuarioController.class
 com\validacao\Attestify\Now\repository\AtestadoRepository.class
 com\validacao\Attestify\Now\model\Aluno.class
 com\validacao\Attestify\Now\controller\ProfissionalController.class
@@ -49,5 +48,6 @@ com\validacao\Attestify\Now\model\Atestado.class
 com\validacao\Attestify\Now\dto\CreateAtestadoDTO.class
 com\validacao\Attestify\Now\AttestifyNowApplication.class
 com\validacao\Attestify\Now\dto\AlunoDTO.class
+com\validacao\Attestify\Now\controller\UsuarioController.class
 com\validacao\Attestify\Now\exceptions\GenericExceptionHandler.class
 com\validacao\Attestify\Now\model\Atestado$AtestadoBuilder.class
